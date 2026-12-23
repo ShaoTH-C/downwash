@@ -1,0 +1,6 @@
+{
+  "name": "downwash",
+  "private": true,
+  "type": "module",
+  "workspaces": ["tunnel", "app"]
+}

@@ -1,0 +1,94 @@
+{
+  "format": "downwash",
+  "version": 1,
+  "name": "Two metre glider",
+  "foils": [
+    { "id": "root", "name": "NACA 2412", "base": { "kind": "naca", "code": "2412" }, "edits": [] },
+    { "id": "tip", "name": "NACA 2410", "base": { "kind": "naca", "code": "2412" }, "edits": [{ "op": "thickness", "max": 0.1 }] },
+    { "id": "tail", "name": "NACA 0009", "base": { "kind": "naca", "code": "0009" }, "edits": [] }
+  ],
+  "aircraft": [
+    {
+      "id": "glider",
+      "name": "Glider",
+      "surfaces": [
+        {
+          "id": "wing", "name": "Wing", "role": "wing", "position": [0, 0, 0], "incidence": 2, "mirrored": true,
+          "stations": [
+            { "y": 0, "chord": 0.2, "offset": 0, "dihedral": 2, "twist": 0, "foil": "root" },
+            { "y": 0.6, "chord": 0.18, "offset": 0.005, "dihedral": 5, "twist": 0, "foil": "root" },
+            { "y": 1.0, "chord": 0.11, "offset": 0.03, "dihedral": 5, "twist": -2, "foil": "tip" }
+          ],
+          "controls": [
+            { "id": "aileron", "role": "aileron", "from": 0.6, "to": 0.95, "hinge": 0.75, "deflection": 0, "limits": [-20, 20] }
+          ],
+          "mass": 0.42
+        },
+        {
+          "id": "tail", "name": "Tailplane", "role": "tail", "position": [0.75, 0, 0.02], "incidence": -1, "mirrored": true,
+          "stations": [
+            { "y": 0, "chord": 0.1, "offset": 0, "dihedral": 0, "twist": 0, "foil": "tail" },
+            { "y": 0.22, "chord": 0.075, "offset": 0.015, "dihedral": 0, "twist": 0, "foil": "tail" }
+          ],
+          "controls": [
+            { "id": "elevator", "role": "elevator", "from": 0, "to": 0.22, "hinge": 0.65, "deflection": 0, "limits": [-25, 25] }
+          ],
+          "mass": 0.04
+        },
+        {
+          "id": "fin", "name": "Fin", "role": "fin", "position": [0.74, 0, 0.02], "incidence": 0, "mirrored": false,
+          "stations": [
+            { "y": 0, "chord": 0.12, "offset": 0, "dihedral": 90, "twist": 0, "foil": "tail" },
+            { "y": 0.2, "chord": 0.08, "offset": 0.04, "dihedral": 90, "twist": 0, "foil": "tail" }
+          ],
+          "controls": [
+            { "id": "rudder", "role": "rudder", "from": 0, "to": 0.2, "hinge": 0.6, "deflection": 0, "limits": [-25, 25] }
+          ],
+          "mass": 0.03
+        }
+      ],
+      "bodies": [
+        {
+          "id": "fuselage", "name": "Fuselage", "position": [-0.22, 0, -0.03], "mass": 0.18,
+          "sections": [
+            { "x": 0, "z": 0, "width": 0.004, "height": 0.004, "square": 2 },
+            { "x": 0.06, "z": 0.002, "width": 0.045, "height": 0.05, "square": 2.4 },
+            { "x": 0.2, "z": 0.005, "width": 0.06, "height": 0.075, "square": 2.6 },
+            { "x": 0.45, "z": 0.012, "width": 0.045, "height": 0.05, "square": 2.3 },
+            { "x": 0.7, "z": 0.022, "width": 0.022, "height": 0.024, "square": 2 },
+            { "x": 1.09, "z": 0.032, "width": 0.014, "height": 0.014, "square": 2 }
+          ]
+        }
+      ],
+      "masses": [
+        { "id": "battery", "name": "Battery", "mass": 0.18, "position": [-0.13, 0, -0.02] },
+        { "id": "radio", "name": "Receiver and servos", "mass": 0.09, "position": [-0.03, 0, -0.02] },
+        { "id": "motor", "name": "Motor and propeller", "mass": 0.12, "position": [-0.2, 0, -0.025] }
+      ]
+    }
+  ],
+  "studies": [
+    {
+      "kind": "section", "id": "s1", "name": "Root section", "foil": "root", "reynolds": [100000, 200000, 400000], "mach": 0, "ncrit": 9,
+      "trip": [1, 1], "alpha": { "from": -5, "to": 15, "step": 0.5 }
+    },
+    {
+      "kind": "polar", "id": "s2", "name": "Level flight", "aircraft": "glider", "mode": "level", "speed": 12, "alpha": { "from": -3, "to": 14, "step": 0.5 },
+      "beta": 0, "method": "lattice", "viscous": true, "ncrit": 9, "air": { "density": 1.225, "viscosity": 1.4607e-5 }
+    },
+    { "kind": "modes", "id": "s3", "name": "Modes at 12 m/s", "aircraft": "glider", "speed": 12, "air": { "density": 1.225, "viscosity": 1.4607e-5 } },
+    {
+      "kind": "flight", "id": "s4", "name": "Gust", "aircraft": "glider", "speed": 12, "duration": 12, "model": "lattice",
+      "inputs": [{ "control": "elevator", "shape": "doublet", "at": 1, "duration": 0.8, "size": 3 }],
+      "wind": [{ "kind": "gust", "direction": "up", "size": 2, "length": 10, "at": 60 }], "air": { "density": 1.225, "viscosity": 1.4607e-5 }
+    },
+    {
+      "kind": "motion", "id": "s5", "name": "Pitching", "aircraft": "glider", "speed": 12, "alpha": 4, "pitch": { "amplitude": 4, "frequency": 2 },
+      "plunge": null, "wind": [], "duration": 2, "air": { "density": 1.225, "viscosity": 1.4607e-5 }
+    },
+    {
+      "kind": "tunnel", "id": "s6", "name": "Tunnel at 6 degrees", "subject": { "kind": "aircraft", "id": "glider" }, "speed": 12, "alpha": 6, "beta": 0,
+      "quality": 2, "half": true, "pitch": null, "wind": [], "air": { "density": 1.225, "viscosity": 1.4607e-5 }
+    }
+  ]
+}
