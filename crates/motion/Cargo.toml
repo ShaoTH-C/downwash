@@ -1,0 +1,20 @@
+[package]
+name = "motion"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+model.workspace = true
+num.workspace = true
+foil.workspace = true
+viscous.workspace = true
+lift.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[[example]]
+name = "motion"
+path = "../../bench/motion.rs"
