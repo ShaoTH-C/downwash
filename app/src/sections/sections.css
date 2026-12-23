@@ -1,0 +1,285 @@
+.sec-view {
+  position: absolute;
+  inset: 0;
+  background: var(--panel);
+}
+
+.sec-view > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.sec-view path, .sec-view line {
+  fill: none;
+}
+
+.sec-view > svg.free:active {
+  cursor: grabbing;
+}
+
+.sec-switches {
+  position: absolute;
+  top: 8px;
+  left: 52px;
+  display: flex;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.sec-switch {
+  height: 24px;
+  padding: 0 10px;
+  background: none;
+  border: 0;
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.sec-switch + .sec-switch {
+  border-left: 1px solid var(--border);
+}
+
+.sec-switch:hover {
+  color: var(--text);
+}
+
+.sec-switch.on {
+  background: var(--select);
+  color: var(--text);
+}
+
+.sec-read {
+  position: absolute;
+  top: 13px;
+  right: 12px;
+  font-size: 12px;
+  color: var(--text2);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.sec-note {
+  position: absolute;
+  left: 56px;
+  top: 42px;
+}
+
+.sec-view .sec-fill {
+  fill: var(--raised);
+}
+
+.sec-line {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.sec-line.old, .sec-ghost {
+  stroke: var(--faint);
+}
+
+.sec-ghost {
+  stroke-width: 1;
+}
+
+.sec-chord {
+  stroke: var(--faint);
+  stroke-dasharray: 12 3 2 3;
+}
+
+.sec-camber {
+  stroke: var(--text2);
+  stroke-dasharray: 5 3;
+}
+
+.sec-cage {
+  stroke: var(--accent);
+  stroke-width: 0.8;
+  opacity: 0.6;
+}
+
+.sec-handle > circle, .sec-handle > rect {
+  fill: var(--panel);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.sec-handle > line {
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+.sec-handle > .hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.sec-handle.on > circle, .sec-handle.on > rect:not(.hit) {
+  fill: var(--accent);
+}
+
+.sec-ruler path {
+  stroke: var(--text2);
+}
+
+.sec-ruler .band {
+  fill: var(--panel);
+  stroke: none;
+}
+
+.sec-ruler text {
+  fill: var(--text2);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sec-edit > header > span:first-child {
+  color: var(--text);
+}
+
+.tabs-end .field {
+  width: 84px;
+  height: 24px;
+}
+
+.tabs-end .select {
+  width: 104px;
+  height: 24px;
+}
+
+.tabs-end .btn {
+  height: 24px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+.sec-pressure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  height: 100%;
+}
+
+.sec-pressure > :last-child {
+  border-left: 1px solid var(--border);
+  overflow: auto;
+}
+
+.sec-key {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  border-top: 2px solid;
+  margin: 0 6px 3px 0;
+}
+
+.lib {
+  display: grid;
+  grid-template-rows: 28px 300px 130px;
+  gap: 10px;
+}
+
+.lib-list {
+  overflow: auto;
+  border: 1px solid var(--border);
+}
+
+.lib-list th {
+  position: sticky;
+  top: 0;
+  border-top: 0;
+}
+
+.lib-view {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+}
+
+.lib-view svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sec-legend {
+  display: flex;
+  gap: 12px;
+  margin-right: 6px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.sec-key.dash {
+  border-top-style: dashed;
+}
+
+.sec-pressure .sec-key {
+  margin-left: 6px;
+}
+
+.sec-key.dot {
+  border-top-style: dotted;
+}
+
+.sec-side {
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+
+.dock .tabs-end > .sec-legend {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+@container (max-width: 900px) {
+  .tabs:has(.sec-legend) {
+    flex-wrap: wrap;
+    height: 56px;
+  }
+
+  .tabs:has(.sec-legend) .tab {
+    height: 28px;
+  }
+
+  .tabs-end:has(.sec-legend) {
+    flex: 0 0 100%;
+    height: 27px;
+    padding: 0 6px;
+    border-top: 1px solid var(--border);
+    justify-content: flex-end;
+  }
+
+  .tabs-end .sec-legend {
+    gap: 9px;
+  }
+
+  .tabs-end:has(.sec-legend) .field {
+    width: 60px;
+  }
+
+  .tabs-end:has(.sec-legend) .select {
+    width: 92px;
+  }
+
+  .sec-side {
+    padding-left: 8px;
+  }
+
+  .sec-pressure {
+    grid-template-columns: minmax(0, 1fr) 390px;
+  }
+}
+
+.sec-inverse {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sec-inverse svg,
+.sec-inverse.held {
+  cursor: ns-resize;
+}

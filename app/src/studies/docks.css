@@ -1,0 +1,170 @@
+/* a narrow dock shows four or three whole plots and scrolls to the others */
+.dock {
+  container-type: inline-size;
+}
+
+.dock .plots {
+  grid-auto-columns: minmax(0, 1fr);
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.dock .plots > .plot {
+  scroll-snap-align: start;
+}
+
+.dock .tabs-end {
+  min-width: 0;
+}
+
+.dock .tabs-end > * {
+  flex: none;
+}
+
+@container (max-width: 900px) {
+  .dock .plots {
+    grid-auto-columns: minmax(25cqw, 1fr);
+  }
+
+  .dock .st-modes {
+    grid-template-columns: minmax(0, 1fr) 520px;
+  }
+}
+
+@container (max-width: 680px) {
+  .dock .plots {
+    grid-auto-columns: minmax(33.33cqw, 1fr);
+  }
+}
+
+.st-scroll {
+  height: 100%;
+  overflow: auto;
+}
+
+.st-scroll .table th {
+  position: sticky;
+  top: 0;
+  border-top: 0;
+}
+
+.st-off, .st-stale .table td {
+  color: var(--text2);
+}
+
+.st-modes {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  height: 100%;
+}
+
+.st-modes > :last-child {
+  border-left: 1px solid var(--border);
+  overflow: auto;
+}
+
+.st-trim {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+}
+
+.st-trim > span:first-child {
+  margin-right: 16px;
+}
+
+.st-trim .value {
+  margin-right: 10px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.st-stale .value {
+  color: var(--text2);
+}
+
+.st-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+}
+
+.st-best {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 10px;
+  white-space: nowrap;
+}
+
+.st-best .value {
+  color: var(--text);
+}
+
+.st-best > :first-child {
+  margin-left: 4px;
+}
+
+@container (max-width: 900px) {
+  .tabs:has(.st-best) {
+    flex-wrap: wrap;
+    height: 56px;
+  }
+
+  .tabs:has(.st-best) .tab {
+    height: 28px;
+  }
+
+  .tabs-end:has(.st-best) {
+    flex: 0 0 100%;
+    height: 27px;
+    padding: 0 6px;
+    border-top: 1px solid var(--border);
+    justify-content: flex-end;
+  }
+
+  .tabs-end:has(.sec-legend) .st-best {
+    gap: 3px;
+    margin-right: 0;
+  }
+}
+
+/* the numbers and the names of several studies need a line of their own */
+.tabs:has(.st-best):has(.sec-legend) {
+  flex-wrap: wrap;
+  height: 56px;
+}
+
+.tabs:has(.st-best):has(.sec-legend) .tab {
+  height: 28px;
+}
+
+.tabs-end:has(.st-best):has(.sec-legend) {
+  flex: 0 0 100%;
+  height: 27px;
+  padding: 0 6px;
+  border-top: 1px solid var(--border);
+  justify-content: flex-end;
+}
+
+.tabs:has(.st-best) {
+  position: relative;
+}
+
+.dock .tabs-end:has(.st-best) > .sec-legend {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  max-width: calc(100% - 240px);
+  height: 27px;
+  margin: 0;
+  align-items: center;
+}

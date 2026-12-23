@@ -1,0 +1,305 @@
+.scene, .scene-canvas, .marks {
+  position: absolute;
+  inset: 0;
+}
+
+.scene.hidden {
+  visibility: hidden;
+}
+
+.scene canvas {
+  display: block;
+  outline: 0;
+}
+
+.marks {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mark3d {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.mark3d .symbol {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+}
+
+.station {
+  position: absolute;
+  top: 4px;
+  left: -9px;
+  min-width: 18px;
+  padding: 0 4px;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  color: var(--accent);
+  font-size: 11px;
+  line-height: 15px;
+  text-align: center;
+}
+
+.mass {
+  position: absolute;
+  top: -7px;
+  left: 8px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.mass > span {
+  position: relative;
+  top: var(--drop, 0);
+  padding: 0 3px;
+  background: var(--panel);
+  border-radius: 2px;
+}
+
+.mass::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: -12px;
+  width: 8px;
+  height: 8px;
+  background: var(--s4);
+  border: 1px solid var(--panel);
+  border-radius: 50%;
+}
+
+.triad {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  pointer-events: none;
+}
+
+.switches {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.switch {
+  height: 24px;
+  padding: 0 10px;
+  background: none;
+  border: 0;
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.switch + .switch {
+  border-left: 1px solid var(--border);
+}
+
+.switch:hover {
+  color: var(--text);
+}
+
+.switch.on {
+  background: var(--select);
+  color: var(--text);
+}
+
+.row-value > .check {
+  flex: none;
+}
+
+.quick {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  display: grid;
+  grid-template-columns: auto 92px;
+  align-items: center;
+  gap: 4px 10px;
+  width: 204px;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.quick.flow {
+  grid-template-columns: auto;
+  gap: 2px;
+  width: auto;
+}
+
+.quick.flow > div {
+  display: grid;
+  grid-template-columns: 74px 84px;
+  align-items: center;
+  gap: 2px 6px;
+}
+
+.quick.flow label {
+  white-space: nowrap;
+}
+
+.quick label {
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.quick .field {
+  height: 26px;
+}
+
+.quick.flow :is(.field, .select, select) {
+  height: 22px;
+}
+
+.quick .wide {
+  grid-column: 1 / -1;
+}
+
+.quick dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 14px;
+  margin: 2px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.quick .stale {
+  color: var(--text2);
+}
+
+.quick dl > div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.quick dt {
+  color: var(--text2);
+}
+
+.quick dd {
+  margin: 0;
+}
+
+.sym sub {
+  font-size: 0.8em;
+  line-height: 0;
+}
+
+.legend3d {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend3d i {
+  display: block;
+  width: 150px;
+  height: 9px;
+}
+
+.legend3d p {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 0 0;
+}
+
+.tight .table th, .tight .table td .field {
+  padding: 0 4px;
+}
+
+.tight .table td > span {
+  padding: 0 4px;
+  color: var(--text2);
+}
+
+.pick {
+  position: relative;
+  padding: 0 4px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+
+.pick select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+
+.pick:hover {
+  background: var(--hover);
+}
+
+.pick:focus-within {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.group > header .units {
+  font-variant-numeric: tabular-nums;
+}
+
+.tight .table th.right:last-child, .tight .table td.right:last-child .field {
+  padding-right: 12px;
+}
+
+.tight .table th.left:first-child, .tight .table td .text {
+  padding-left: 12px;
+}
+
+.legends {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  gap: 6px;
+}
+
+.legends.stale i {
+  opacity: 0.35;
+}
+
+.legends.stale p {
+  color: var(--text2);
+}
+
+.legends .legend3d {
+  position: static;
+  justify-content: space-between;
+}
+
+.quick .select {
+  height: 26px;
+}
+
+.findings .table {
+  max-width: 720px;
+}
+
+.findings {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
