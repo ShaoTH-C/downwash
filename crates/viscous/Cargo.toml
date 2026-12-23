@@ -1,0 +1,13 @@
+[package]
+name = "viscous"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+foil.workspace = true
+model.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
