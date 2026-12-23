@@ -1,0 +1,19 @@
+[package]
+name = "lift"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+model.workspace = true
+num.workspace = true
+foil.workspace = true
+viscous.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[[example]]
+name = "lift"
+path = "../../bench/lift.rs"
