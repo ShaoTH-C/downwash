@@ -1,0 +1,16 @@
+{
+  "name": "tunnel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "check": "tsc -p .",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@webgpu/types": "^0.1.60",
+    "typescript": "^7.1.2"
+  }
+}
