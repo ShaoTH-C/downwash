@@ -45,12 +45,21 @@ fn modes() {
     assert!(d.motion[4][1] < 0.0 && d.motion[3][2] < 0.0 && d.motion[5][2] > 0.0 && d.rates[3][0] < 0.0 && d.rates[5][2] < 0.0);
 }
 
-/// AVL 3.40 without sections, bench/motion_avl.json. It counts the apparent mass too.
+/// AVL 3.40 without sections and fuselage in the same glide, bench/motion_avl.json. It counts the apparent mass too.
 #[test]
 fn modes_of_avl() {
-    let s = setup(false);
+    let mut s = setup(false);
+    let p = project();
+    let g = lift::geometry(&model::Aircraft { bodies: vec![], ..p.aircraft[0].clone() }, &p.foils).unwrap();
+    s.case.aero = Rc::new(motion::Steady { lattice: Rc::new(lift::Lattice::tilted(&g.flattened(), &g, 1.0)), polars: None });
     let modes = linearise(&s.case, &trim_speed(&s.case, 12.0).unwrap()).modes();
-    let want = [(Name::ShortPeriod, -10.996, 8.824, 0.05), (Name::Phugoid, 0.0043, 0.794, 0.02), (Name::Roll, -24.978, 0.0, 0.02), (Name::DutchRoll, -0.833, 4.508, 0.04)];
+    let want = [
+        (Name::ShortPeriod, -10.994, 8.821, 0.05),
+        (Name::Phugoid, 0.0025, 0.794, 0.01),
+        (Name::Roll, -24.978, 0.0, 0.01),
+        (Name::DutchRoll, -0.830, 4.507, 0.02),
+        (Name::Spiral, 0.0221, 0.0, 0.03),
+    ];
     for (name, re, im, tolerance) in want {
         let m = modes.iter().find(|m| m.name == name).unwrap();
         let off = (m.value.re - re).hypot(m.value.im - im) / re.hypot(im);

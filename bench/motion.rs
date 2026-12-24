@@ -1,7 +1,7 @@
-//! `cargo run --release -p motion --example motion [balance] [modes] [flight] [wagner] [theodorsen] [kuessner] [wake]`, everything without a name.
+//! `cargo run --release -p motion --example motion [balance] [modes] [spiral] [flight] [wagner] [theodorsen] [kuessner] [wake]`, everything without a name.
 
 use model::{Air, FlightModel, Project, Study, Wave};
-use motion::{Path, Setup, level, linearise, margin, trim_speed};
+use motion::{Derivatives, Linear, Name, Path, Setup, level, linearise, margin, trim_speed};
 use std::rc::Rc;
 use std::time::Instant;
 use viscous::PolarSet;
@@ -62,6 +62,68 @@ fn modes() {
             }
         }
         println!("  trim and modes {:.1} ms", milliseconds(|| drop(linearise(&s.case, &trim_speed(&s.case, 12.0).unwrap()).modes())));
+    }
+}
+
+/// The sheets alone, as in the AVL input, with the mass of the whole aircraft. `tilted`: the vortices where AVL has them.
+fn bare(tilted: bool) -> Setup {
+    let p = project();
+    let mut s = setup(false);
+    let g = lift::geometry(&model::Aircraft { bodies: vec![], ..p.aircraft[0].clone() }, &p.foils).unwrap();
+    let l = if tilted { lift::Lattice::tilted(&g.flattened(), &g, 1.0) } else { lift::Lattice::new(&g) };
+    s.case.aero = Rc::new(motion::Steady { lattice: Rc::new(l), polars: None });
+    s
+}
+
+fn cell(d: &mut Derivatives, row: usize, by: usize) -> &mut f64 {
+    match by {
+        0 => &mut d.motion[row][2],
+        1 => &mut d.rates[row][0],
+        _ => &mut d.rates[row][2],
+    }
+}
+
+/// From our spiral root to that of AVL, one difference at a time.
+fn spiral() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../bench/motion_avl.json");
+    let avl: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let names = [(2, ["CYb", "CYp", "CYr"]), (3, ["Clb", "Clp", "Clr"]), (5, ["Cnb", "Cnp", "Cnr"])];
+    let cases = [setup(false), bare(false), bare(true)];
+    let root = |d: &Derivatives, path: f64| Linear::new(&cases[0].case, d.clone(), path).modes().iter().find(|m| m.name == Name::Spiral).map_or(f64::NAN, |m| m.value.re);
+    for speed in [8.0, 12.0, 18.0] {
+        let at = &avl[speed.to_string()];
+        let slowest = |key: &str| at[key].as_array().unwrap().iter().filter(|r| r[1] == 0.0).map(|r| r[0].as_f64().unwrap()).fold(f64::MIN, f64::max);
+        let [(whole, down), (mut sheets, glide), (tilted, sink)] = cases.each_ref().map(|s| {
+            let t = trim_speed(&s.case, speed).unwrap();
+            (s.case.derivatives(&t.point), t.path)
+        });
+        let mut theirs = sheets.clone();
+        println!("{speed} m/s            AVL     ours  no fuselage  root with this one from AVL");
+        for (row, names) in names {
+            for (by, name) in names.into_iter().enumerate() {
+                let want = at["lateral"][name].as_f64().unwrap();
+                let mut one = sheets.clone();
+                *cell(&mut one, row, by) = want;
+                *cell(&mut theirs, row, by) = want;
+                println!("  {name:<12} {want:9.5} {:8.5} {:12.5} {:9.4}", cell(&mut whole.clone(), row, by), cell(&mut sheets, row, by), root(&one, glide));
+            }
+        }
+        let zero = -at["alpha"].as_f64().unwrap().to_radians();
+        println!("  root, ours                                         {:.4}", root(&whole, down));
+        println!("  without fuselage                                   {:.4}", root(&sheets, glide));
+        println!("  and with the vortices where AVL has them           {:.4}", root(&tilted, sink));
+        println!("  derivatives of AVL in our matrices                 {:.4}", root(&theirs, glide));
+        println!("  AVL                                                {:.4}", slowest("roots"));
+        println!("  derivatives of AVL in our matrices, pitch angle 0  {:.4}", root(&theirs, zero));
+        println!("  AVL, pitch angle 0                                 {:.4}", slowest("unpitched"));
+        let modes = cases.each_ref().map(|s| linearise(&s.case, &trim_speed(&s.case, speed).unwrap()).modes());
+        println!("  mode                  AVL             ours             no fuselage      vortices as AVL");
+        for (k, m) in modes[2].iter().enumerate() {
+            let off = |r: &serde_json::Value| (r[0].as_f64().unwrap() - m.value.re).hypot(r[1].as_f64().unwrap() - m.value.im);
+            let want = at["roots"].as_array().unwrap().iter().min_by(|a, b| off(a).total_cmp(&off(b))).unwrap();
+            print!("  {:<12} {:9.4} {:+7.4}i", format!("{:?}", m.name), want[0].as_f64().unwrap(), want[1].as_f64().unwrap());
+            println!("{}", modes.each_ref().map(|m| format!("{:9.4} {:+7.4}i", m[k].value.re, m[k].value.im)).concat());
+        }
     }
 }
 
@@ -155,8 +217,8 @@ fn wake() {
 
 fn main() {
     let names: Vec<String> = std::env::args().skip(1).collect();
-    let all: [(&str, fn()); 7] =
-        [("balance", balance), ("modes", modes), ("wagner", wagner), ("kuessner", kuessner_table), ("theodorsen", theodorsen_table), ("wake", wake), ("flight", flight)];
+    let all: [(&str, fn()); 8] =
+        [("balance", balance), ("modes", modes), ("spiral", spiral), ("wagner", wagner), ("kuessner", kuessner_table), ("theodorsen", theodorsen_table), ("wake", wake), ("flight", flight)];
     for (name, f) in all {
         if names.is_empty() || names.iter().any(|n| n == name) {
             println!("\n{name}");

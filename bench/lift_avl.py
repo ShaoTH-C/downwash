@@ -52,13 +52,19 @@ def run(avl, plane, chordwise):
     with tempfile.TemporaryDirectory() as d:
         open(os.path.join(d, "g.avl"), "w").write(text)
         for alpha in (0, 5):
-            cmd = f"LOAD g.avl\nOPER\nA A {alpha}\nX\nST s{alpha}.txt\n\nQUIT\n"
+            cmd = f"LOAD g.avl\nOPER\nA A {alpha}\nX\nST s{alpha}.txt\n" + "".join(f"D1 D1 {v}\nX\nFT {v}.txt\n" for v in (10, -10)) + "\nQUIT\n"
             log = subprocess.run([avl], input=cmd, text=True, cwd=d, capture_output=True, timeout=120).stdout
             path = os.path.join(d, f"s{alpha}.txt")
             if not os.path.exists(path):
                 sys.exit(log[-3000:])
             t = open(path).read()
             names = {m[0]: float(m[1]) for m in reversed(re.findall(r"([A-Za-z][\w']*)\s*=\s*(-?\d+\.\d+(?:E[-+]\d+)?)", t))}
+            yaw = [float(re.search(r"Cntot\s*=\s*(-?[\d.]+)", open(os.path.join(d, f"{v}.txt")).read())[1]) for v in (10, -10)]
+            for v in (10, -10):
+                os.remove(os.path.join(d, f"{v}.txt"))
+            # with lift on the wing the aileron column of ST is not the slope of Cntot
+            names["Cnd01"] = (yaw[0] - yaw[1]) / 20
+            names.pop("Cnd1", None)
             keep = "CLtot CDind CDff Cmtot e CLa Cma CYb Clb Cnb CLq Cmq Clp Cnp Clr Cnr CYp CYr".split()
             keep += [f"{k}d{i:02d}" if f"{k}d{i:02d}" in names else f"{k}d{i}" for k in ("CL", "CY", "Cl", "Cm", "Cn", "CDff") for i in (1, 2, 3)]
             out[str(alpha)] = {k: names[k] for k in keep if k in names}
@@ -72,7 +78,7 @@ def converged(avl, plane):
 
 
 def flat(plane):
-    """AVL tilts the normals for incidence, twist and camber and leaves the vortices where they are. Without them both programs have the same geometry."""
+    """AVL turns the normals about the span for incidence, twist and camber and leaves the vortices where they are. Without them both programs have the same geometry."""
     plane = json.loads(json.dumps(plane))
     for s in plane["surfaces"]:
         s["incidence"] = 0

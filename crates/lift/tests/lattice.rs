@@ -155,3 +155,22 @@ fn level_and_trimmed() {
     let needs = case.needs(model::PolarMode::Level, model::Range { from: -3.0, to: 14.0, step: 0.5 }, 0.0, 12.0, air, 9.0);
     assert!(needs.iter().any(|n| n.foil == "root") && needs.len() < 40, "{needs:?}");
 }
+
+/// AVL 3.40 at 5 deg, bench/lift_avl.json, all in stability axes; its own Cntot differenced for the aileron.
+#[test]
+fn dihedral_effect_and_adverse_yaw_of_avl() {
+    let p = glider();
+    let g = geometry(&Aircraft { bodies: vec![], ..p.aircraft[0].clone() }, &p.foils).unwrap();
+    let l = Lattice::tilted(&g.flattened(), &g, 1.0);
+    let alpha = 5f64.to_radians();
+    let (s, c) = alpha.sin_cos();
+    let at = |beta: f64, aileron: f64| {
+        let k = solve(&l, &Condition { beta, controls: vec![aileron, 0.0, 0.0], ..Condition::new(&l, alpha, 10.0) });
+        [k.roll * c + k.yaw * s, k.yaw * c - k.roll * s]
+    };
+    let roll = at(0.01, 0.0)[0] / 0.01;
+    assert!((roll / -0.0947 - 1.0).abs() < 0.01, "{roll}");
+    let yaw = at(0.0, 0.01)[1] / 0.01 * 1f64.to_radians();
+    let avl = 0.000107 * c - 0.005235 * s;
+    assert!((yaw / avl - 1.0).abs() < 0.05, "{yaw} {avl}");
+}

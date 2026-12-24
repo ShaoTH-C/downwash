@@ -134,7 +134,7 @@ impl Panels {
     }
 
     pub fn with(geometry: &Geometry, fine: f64) -> Panels {
-        let lattice = Lattice::cut(geometry, fine, false, &marks(geometry));
+        let lattice = Lattice::cut(geometry, geometry, fine, false, &marks(geometry));
         let images = lattice.paired_strips > 0;
         let mut p = Panels {
             cuts: Vec::new(),

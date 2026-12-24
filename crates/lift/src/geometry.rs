@@ -13,6 +13,7 @@ pub struct Geometry {
 const NODES: usize = 200;
 
 /// Upper and lower side over the chord, tabulated in the angle of x = (1 - cos a) / 2, where the nose is smooth.
+#[derive(Clone)]
 pub struct Profile {
     pub shape: foil::Shape,
     pub key: u64,
@@ -49,6 +50,7 @@ impl Profile {
     }
 }
 
+#[derive(Clone)]
 pub struct Rib {
     pub s: f64,
     pub nose: V3,
@@ -60,6 +62,7 @@ pub struct Rib {
     pub profile: Arc<Profile>,
 }
 
+#[derive(Clone)]
 pub struct Flap {
     pub id: String,
     pub role: ControlRole,
@@ -73,6 +76,7 @@ pub struct Flap {
     pub sense: [f64; 2],
 }
 
+#[derive(Clone)]
 pub struct Sheet {
     pub id: String,
     pub role: SurfaceRole,
@@ -88,6 +92,20 @@ pub struct Sheet {
 impl Geometry {
     pub fn wing(&self) -> &Sheet {
         self.sheets.iter().find(|s| s.role == SurfaceRole::Wing).expect("checked when it was built")
+    }
+
+    /// Chords along x, without camber and twist, noses where they were: the vortex sheets of AVL.
+    pub fn flattened(&self) -> Geometry {
+        let mut g = Geometry { sheets: self.sheets.clone(), bodies: self.bodies.clone(), ..*self };
+        for s in &mut g.sheets {
+            s.aft = [1.0, 0.0, 0.0];
+            for r in &mut s.ribs {
+                let mut p = (*r.profile).clone();
+                p.camber.fill(0.0);
+                (r.twist, r.profile) = (0.0, Arc::new(p));
+            }
+        }
+        g
     }
 }
 

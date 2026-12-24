@@ -165,6 +165,7 @@ fn plane(x: &[f64], slope: &[f64], flaps: &[Vec<f64>]) -> (Plane, Vec<[f64; 2]>)
 
 struct Builder<'a> {
     geometry: &'a Geometry,
+    normals: &'a Geometry,
     even: bool,
     marks: &'a [Vec<f64>],
     edges: Vec<Edge>,
@@ -178,14 +179,20 @@ impl Builder<'_> {
         let (m, n) = mesh(sheet, fine);
         let x = chordwise(sheet, m);
         let place = |v: V3| if left { mirror(v) } else { v };
-        let on = |s: f64, x: f64, side: usize| {
+        let locate = |s: f64, side: usize| {
             // at a rib the section belongs to the panel on the strip's side
             let (mut panel, mut t) = sheet.locate(s);
             if side == 1 && t == 0.0 && panel > 0 {
                 (panel, t) = (panel - 1, 1.0);
             }
+            (panel, t)
+        };
+        let point = |sheet: &Sheet, s: f64, x: f64, side: usize| {
+            let (panel, t) = locate(s, side);
             place(sheet.point(panel, t, x, Profile::camber))
         };
+        let on = |s: f64, x: f64, side: usize| point(sheet, s, x, side);
+        let facing = |s: f64, x: f64, side: usize| point(&self.normals.sheets[index], s, x, side);
         let mut previous: Option<(f64, usize)> = None;
         for [a, c, b] in spanwise(sheet, n, self.even, &self.marks[index]) {
             let mut edge = |s: f64, side: usize| {
@@ -219,7 +226,7 @@ impl Builder<'_> {
                 let (xa, xb) = (self.edges[edges[0]].points[k], self.edges[edges[1]].points[k]);
                 let xc = control(k);
                 let h = 0.004;
-                let tangent = sub(on(c, (xc + h).min(1.0), 0), on(c, xc - h, 0));
+                let tangent = sub(facing(c, (xc + h).min(1.0), 0), facing(c, xc - h, 0));
                 let across = scale(sub(on(b, xc, 1), on(a, xc, 0)), if left { -1.0 } else { 1.0 });
                 let corner = |s: f64, side: usize, x: f64| on(s, x, side);
                 let mut corners = [corner(a, 0, x[k]), corner(b, 1, x[k]), corner(b, 1, x[k + 1]), corner(a, 0, x[k + 1])];
@@ -310,10 +317,15 @@ impl Lattice {
     }
 
     pub fn with(geometry: &Geometry, fine: f64, even: bool) -> Lattice {
-        Lattice::cut(geometry, fine, even, &vec![Vec::new(); geometry.sheets.len()])
+        Lattice::cut(geometry, geometry, fine, even, &vec![Vec::new(); geometry.sheets.len()])
     }
 
-    pub(crate) fn cut(geometry: &Geometry, fine: f64, even: bool, marks: &[Vec<f64>]) -> Lattice {
+    /// Vortices on one geometry, chordwise slopes of another with the same stations. AVL does it this way.
+    pub fn tilted(geometry: &Geometry, normals: &Geometry, fine: f64) -> Lattice {
+        Lattice::cut(geometry, normals, fine, false, &vec![Vec::new(); geometry.sheets.len()])
+    }
+
+    pub(crate) fn cut(geometry: &Geometry, normals: &Geometry, fine: f64, even: bool, marks: &[Vec<f64>]) -> Lattice {
         let mut controls = Vec::new();
         let mut settings = Vec::new();
         let mut first_control = Vec::new();
@@ -322,7 +334,7 @@ impl Lattice {
             controls.extend(sheet.flaps.iter().map(|f| ControlInfo { id: f.id.clone(), role: f.role, limits: f.limits }));
             settings.extend(sheet.flaps.iter().map(|f| f.deflection));
         }
-        let mut b = Builder { geometry, even, marks, edges: Vec::new(), strips: Vec::new(), panels: Vec::new() };
+        let mut b = Builder { geometry, normals, even, marks, edges: Vec::new(), strips: Vec::new(), panels: Vec::new() };
         let mut order: Vec<Vec<(usize, bool)>> = vec![Vec::new(); geometry.sheets.len()];
         let (pairs, singles): (Vec<usize>, Vec<usize>) = (0..geometry.sheets.len()).partition(|&i| geometry.sheets[i].mirrored);
         for &i in &pairs {

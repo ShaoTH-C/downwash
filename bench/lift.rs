@@ -134,16 +134,15 @@ fn glider() -> Project {
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
-fn against_avl(g: &Geometry, case: &str) {
+fn against_avl(lattices: [Lattice; 2], case: &str, avl_case: &str) {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../bench/lift_avl.json");
     let avl: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-    let lattices = [Lattice::new(g), Lattice::with(g, 2.0, false)];
     for alpha in ["0", "5"] {
         println!("\n{case} at {alpha} deg: {} panels, {} panels, AVL 3.40", lattices[0].size(), lattices[1].size());
         let at = alpha.parse::<f64>().unwrap().to_radians();
         let [coarse, fine] = [0, 1].map(|i| table(&lattices[i], at));
         for ((name, a), (_, b)) in coarse.into_iter().zip(fine) {
-            let want = avl[case][alpha][name].as_f64().unwrap();
+            let want = avl[avl_case][alpha][name].as_f64().unwrap();
             println!("{name:<8} {a:>11.6} {b:>11.6} {want:>11.6} {:>8.2} % {:>8.2} %", 100.0 * (a / want - 1.0), 100.0 * (b / want - 1.0));
         }
     }
@@ -224,11 +223,15 @@ fn time(name: &str, n: usize, mut f: impl FnMut()) {
 }
 
 fn main() {
+    let short = std::env::args().any(|a| a == "avl");
     let p = glider();
     let g = geometry(&p.aircraft[0], &p.foils).unwrap();
     let bare = geometry(&Aircraft { bodies: vec![], ..p.aircraft[0].clone() }, &p.foils).unwrap();
     wings();
-    against_avl(&bare, "glider");
+    let both = |g: &Geometry| [1.0, 2.0].map(|fine| Lattice::with(g, fine, false));
+    against_avl(both(&bare), "glider", "glider");
+    let level = bare.flattened();
+    against_avl([1.0, 2.0].map(|fine| Lattice::tilted(&level, &bare, fine)), "glider, vortices as in AVL", "glider");
     let mut flat = p.aircraft[0].clone();
     flat.bodies.clear();
     for s in &mut flat.surfaces {
@@ -237,7 +240,10 @@ fn main() {
             (q.twist, q.foil) = (0.0, "tail".into());
         }
     }
-    against_avl(&geometry(&flat, &p.foils).unwrap(), "flat");
+    against_avl(both(&geometry(&flat, &p.foils).unwrap()), "flat", "flat");
+    if short {
+        return;
+    }
     println!();
     time("geometry", 50, || drop(geometry(&p.aircraft[0], &p.foils)));
     for level in 0..3 {
