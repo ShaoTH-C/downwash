@@ -98,11 +98,9 @@ fn main() {
     println!("{} files, {} sections, {same} the same as another one, {failed} not read, {changed} moved onto their chord", files.len(), all.len());
     println!("12 control points per side: {over} sections off by more than 2e-4, median {:.1e}", worst[worst.len() / 2].0);
     let hard: Vec<&Shape> = shapes.iter().filter(|(id, _)| worst[..over].iter().any(|w| w.1 == *id)).map(|(_, s)| s).collect();
-    for n in [16] {
-        let still = |part: &[&Shape]| part.iter().filter(|s| s.distance(&Shape::from_controls(&fit(s, n))) > 2e-4).count();
-        let left: usize = std::thread::scope(|t| hard.chunks(hard.len() / 4 + 1).map(|c| t.spawn(move || still(c))).collect::<Vec<_>>().into_iter().map(|h| h.join().unwrap()).sum());
-        println!("{n} for those: {left}");
-    }
+    let still = |part: &[&Shape]| part.iter().filter(|s| s.distance(&Shape::from_controls(&fit(s, 16))) > 2e-4).count();
+    let left: usize = std::thread::scope(|t| hard.chunks(hard.len() / 4 + 1).map(|c| t.spawn(move || still(c))).collect::<Vec<_>>().into_iter().map(|h| h.join().unwrap()).sum());
+    println!("16 for those: {left}");
     for (d, id) in worst.iter().take(40) {
         print!("{id} {d:.1e}  ");
     }
